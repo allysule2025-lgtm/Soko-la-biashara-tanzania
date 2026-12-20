@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<title>Soko la Biashara</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f7a4d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1c2420;--mut:#66726b;--line:#e1e5df;--pri:#0f7a4d;--priInk:#fff;--acc:#f2b705}
+@media(prefers-color-scheme:dark){:root{--bg:#121715;--card:#1b2320;--ink:#eef2ee;--mut:#9aa8a0;--line:#2c3732;--pri:#2fbf80;--priInk:#06241a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+header{background:var(--pri);color:var(--priInk);padding:18px 16px 16px}
+.w{max-width:760px;margin:0 auto}
+h1{margin:0;font-size:22px}
+header p{margin:4px 0 12px;opacity:.9;font-size:14px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--pri);color:var(--priInk);font-weight:600}
+button.g{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+button.d{background:transparent;color:#c0392b;border:1px solid #c0392b}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.top button{padding:7px 12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px}
+.chip{white-space:nowrap;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-weight:500}
+.chip.on{background:var(--pri);color:var(--priInk);border-color:var(--pri)}
+main{padding:0 16px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+.card h3{margin:0 0 2px;font-size:18px}
+.tag{display:inline-block;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+.prod{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+a.btn{display:inline-block;text-decoration:none;border-radius:10px;padding:9px 13px;font-weight:600;background:var(--pri);color:var(--priInk)}
+a.btn.o{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+a.sm{padding:6px 10px;font-size:14px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 4px 14px #0004;padding:14px 18px;border-radius:999px;background:var(--acc);color:#1c1500}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);max-height:92vh}
+dialog::backdrop{background:#0008}
+form,.pad{padding:16px;display:grid;gap:10px}
+label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.pr{display:grid;grid-template-columns:1fr 110px;gap:8px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.note{font-size:13px;color:var(--mut)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>🛒 Soko la Biashara</h1>
+<p>Tafuta bidhaa na huduma, nunua mtandaoni, au tangaza biashara yako.</p>
+<input id="q" type="search" placeholder="Tafuta biashara au bidhaa...">
+<div class="top"><button id="shareApp" style="background:#fff;color:#0f7a4d">📣 Shiriki app</button><button id="priceBtn" style="background:#f2b705;color:#1c1500">💰 Bei</button><button id="inst" hidden style="background:#fff;color:#0f7a4d">📲 Weka kwenye simu</button><button id="auth" class="g" style="color:#fff;border-color:#fff">Ingia</button><span id="cnt" style="font-size:13px;opacity:.9"></span></div>
+</div></header>
+<div class="w"><div class="chips" id="chips"></div></div>
+<main><div class="w" id="admin"></div><div class="w" id="mine"></div><div class="w" id="list"><div class="empty">Inapakia...</div></div></main>
+<button class="fab" id="add">➕ Tangaza (TSh 5,000)</button>
+
+<dialog id="pdlg"><div class="pad"><h2 style="margin:0">💰 Bei za kujiunga</h2>
+<div class="card" style="margin:0"><b>Tangazo (kwa kila kazi)</b><div class="mut">TSh 5,000 kwa kila tangazo. Bidhaa hadi 6, WhatsApp na simu.</div></div>
+<div class="card" style="margin:0;border-color:var(--acc)"><b>⭐ Biashara iliyoangaziwa</b><div class="mut">Wasiliana nasi kwa bei. Unaonekana juu ya orodha.</div></div>
+<p class="note">Lipa kupitia HaloPesa (Halotel) kwenda 0614727563.</p>
+<div class="row"><a class="btn" href="https://wa.me/255614727563?text=Habari%2C%20nataka%20kutangaza%20biashara%20yangu%20kwenye%20Soko%20la%20Biashara." target="_blank" rel="noopener">💬 WhatsApp 0614727563</a><a class="btn o" href="tel:+255614727563">📞 Piga simu</a><button class="g" id="pclose">Funga</button></div></div></dialog>
+
+<dialog id="dlg"><form id="f" onsubmit="return false">
+<h2 style="margin:0">Tangaza biashara yako</h2>
+<div class="card" style="margin:0;border-color:var(--acc)"><b>Hatua 1: Lipa TSh 5,000</b><div class="mut">Tuma TSh 5,000 kwa <b>HaloPesa (Halotel)</b> kwenda <b>0614727563</b> kwa kila tangazo.</div></div>
+<label>Hatua 2: Namba ya muamala (au jina lililotuma)<input id="r" maxlength="60" placeholder="mf. QWE123ABC"></label>
+<label>Jina la biashara<input id="n" maxlength="60"></label>
+<label>Aina ya biashara<select id="c"></select></label>
+<label>Maelezo mafupi<textarea id="d" rows="3" maxlength="300"></textarea></label>
+<label>Namba ya simu / WhatsApp (mf. 0712345678)<input id="p" inputmode="tel"></label>
+<label>Mahali (mji / mtaa)<input id="l" maxlength="60"></label>
+<div><b style="font-size:14px">Bidhaa au huduma (hadi 6)</b><div id="pl" style="display:grid;gap:8px;margin-top:6px"></div></div>
+<p class="note" id="msg">Tangazo litaonekana baada ya malipo kuthibitishwa.</p>
+<div class="row"><button id="save">Tuma kwa uthibitisho</button><button type="button" class="g" id="cancel">Funga</button></div>
+</form></dialog>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,onSnapshot,addDoc,setDoc,doc,deleteDoc,query,where,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+/* === WEKA HAPA: nakili kutoka Firebase (Project settings > Your apps > Web) === */
+const firebaseConfig={apiKey:"WEKA_HAPA",authDomain:"WEKA_HAPA",projectId:"WEKA_HAPA",storageBucket:"WEKA_HAPA",messagingSenderId:"WEKA_HAPA",appId:"WEKA_HAPA"};
+/* === Gmail ya msimamizi (lazima ifanane na firestore.rules) === */
+const ADMIN="ADMIN_EMAIL_HAPA";
+
+const CATS=["Chakula","Mavazi","Urembo","Elektroniki","Huduma","Kilimo","Nyumba & Samani","Nyingine"];
+const E={"Chakula":"🍲","Mavazi":"👗","Urembo":"💄","Elektroniki":"📱","Huduma":"🛠️","Kilimo":"🌾","Nyumba & Samani":"🛋️","Nyingine":"🏷️"};
+const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
+let user=null,items=[],mine=[],subs=[],cat="Zote",loaded=false,offs=[],evt=null;
+const $=id=>document.getElementById(id);
+const isAdmin=()=>!!user&&user.email===ADMIN;
+function el(t,o={},...k){const e=document.createElement(t);for(const x in o){if(x==="class")e.className=o[x];else if(x==="text")e.textContent=o[x];else e.setAttribute(x,o[x])}k.forEach(c=>c&&e.append(c));return e}
+function tz(p){let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="255"+d.slice(1);return d}
+function money(v){const n=Number(String(v).replace(/[^\d.]/g,""));return n?("TSh "+n.toLocaleString("en-US")):String(v||"")}
+function chips(){const w=$("chips");w.textContent="";["Zote",...CATS].forEach(c=>{const b=el("button",{class:"chip"+(c===cat?" on":""),text:c==="Zote"?c:(E[c]+" "+c)});b.onclick=()=>{cat=c;chips();render()};w.append(b)})}
+function render(){
+ $("cnt").textContent=loaded?("Biashara "+items.length):"";
+ const L=$("list");L.textContent="";
+ const q=$("q").value.trim().toLowerCase();
+ const rows=items.filter(x=>(cat==="Zote"||x.cat===cat)&&(!q||JSON.stringify([x.name,x.desc,x.loc,(x.prods||[]).map(p=>p.n)]).toLowerCase().includes(q)));
+ if(!loaded){L.append(el("div",{class:"empty",text:"Inapakia..."}));return}
+ if(!rows.length){L.append(el("div",{class:"empty",text:items.length?"Hakuna biashara iliyopatikana.":"Bado hakuna biashara. Kuwa wa kwanza kutangaza! 🎉"}));return}
+ rows.forEach(x=>{
+  const ph=tz(x.phone);
+  const c=el("div",{class:"card"},el("h3",{text:(E[x.cat]||"🏷️")+" "+x.name}),el("div",{},el("span",{class:"tag",text:x.cat||"Nyingine"}),x.loc?el("span",{class:"mut",text:"  📍 "+x.loc}):null));
+  if(x.desc)c.append(el("p",{class:"mut",text:x.desc,style:"margin:8px 0"}));
+  (x.prods||[]).forEach(p=>c.append(el("div",{class:"prod"},el("span",{text:p.n}),el("span",{},el("b",{text:money(p.pr)+" "}),
+   el("a",{class:"btn sm",href:"https://wa.me/"+ph+"?text="+encodeURIComponent("Habari, nahitaji kuagiza: "+p.n+" ("+money(p.pr)+") kutoka "+x.name),target:"_blank",rel:"noopener",text:"Agiza"})))));
+  const r=el("div",{class:"row"},
+   el("a",{class:"btn",href:"https://wa.me/"+ph+"?text="+encodeURIComponent("Habari "+x.name+", nimeona biashara yako kwenye Soko la Biashara."),target:"_blank",rel:"noopener",text:"💬 WhatsApp"}),
+   el("a",{class:"btn o",href:"tel:+"+ph,text:"📞 Piga simu"}),
+   el("a",{class:"btn o",href:"https://wa.me/?text="+encodeURIComponent(x.name+(x.loc?" - "+x.loc:"")+"\nPatikana kwenye Soko la Biashara: "+location.origin),target:"_blank",rel:"noopener",text:"🔗 Shiriki"}));
+  if(isAdmin()){const d=el("button",{class:"d",text:"Futa"});d.onclick=()=>{if(!d.dataset.s){d.dataset.s=1;d.textContent="Thibitisha kufuta";return}deleteDoc(doc(db,"listings",x.id)).catch(()=>{})};r.append(d)}
+  c.append(r);L.append(c)});
+}
+function renderMine(){const M=$("mine");M.textContent="";if(!mine.length)return;
+ const c=el("div",{class:"card",style:"border-color:var(--acc)"},el("b",{text:"⏳ Matangazo yako yanayosubiri uthibitisho wa malipo"}));
+ mine.forEach(i=>c.append(el("div",{class:"prod"},el("span",{text:i.name}),el("span",{class:"mut",text:"Muamala: "+(i.ref||"")}))));M.append(c)}
+function renderAdmin(){const A=$("admin");A.textContent="";if(!isAdmin()||!subs.length)return;
+ const box=el("div",{class:"card",style:"border-color:var(--acc)"},el("h3",{text:"🔔 Maombi yanayosubiri ("+subs.length+")"}),el("p",{class:"note",text:"Angalia ujumbe wa HaloPesa kwenye simu yako kabla ya kuidhinisha."}));
+ subs.forEach(i=>{
+  const ap=el("button",{text:"✅ Idhinisha"}),rj=el("button",{class:"d",text:"❌ Kataa"});
+  ap.onclick=async()=>{ap.disabled=true;try{const {ref,uid,id,...pub}=i;await setDoc(doc(db,"listings",id),{...pub,owner:uid,t:Date.now()});await deleteDoc(doc(db,"submissions",id))}catch(e){ap.disabled=false}};
+  rj.onclick=async()=>{rj.disabled=true;try{await deleteDoc(doc(db,"submissions",i.id))}catch(e){rj.disabled=false}};
+  box.append(el("div",{class:"prod",style:"display:block"},el("b",{text:i.name}),el("div",{class:"mut",text:(i.cat||"")+" · "+i.phone+" · muamala: "+(i.ref||"")}),el("div",{class:"row"},ap,rj)))});
+ A.append(box)}
+function prodRows(){const w=$("pl");w.textContent="";for(let i=0;i<6;i++)w.append(el("div",{class:"pr"},el("input",{placeholder:"Bidhaa/huduma "+(i+1),maxlength:"60"}),el("input",{placeholder:"Bei (TSh)",inputmode:"numeric",maxlength:"12"})))}
+function openForm(){$("c").textContent="";CATS.forEach(c=>$("c").append(el("option",{value:c,text:E[c]+" "+c})));
+ ["r","n","d","p","l"].forEach(i=>$(i).value="");prodRows();$("msg").textContent="Tangazo litaonekana baada ya malipo kuthibitishwa.";$("dlg").showModal()}
+const login=()=>signInWithPopup(auth,new GoogleAuthProvider());
+$("add").onclick=async()=>{try{if(!user)await login();openForm()}catch(e){}};
+$("auth").onclick=()=>user?signOut(auth):login().catch(()=>{});
+$("cancel").onclick=()=>$("dlg").close();
+$("save").onclick=async()=>{
+ const name=$("n").value.trim(),phone=$("p").value.trim(),ref=$("r").value.trim();
+ if(!ref||!name||tz(phone).length<9){$("msg").textContent="Jaza namba ya muamala, jina la biashara na namba ya simu.";return}
+ const prods=[...$("pl").children].map(r=>({n:r.children[0].value.trim(),pr:r.children[1].value.trim()})).filter(p=>p.n);
+ try{await addDoc(collection(db,"submissions"),{uid:user.uid,name,cat:$("c").value,desc:$("d").value.trim(),phone,loc:$("l").value.trim(),prods,ref,t:Date.now()});$("dlg").close()}
+ catch(e){$("msg").textContent="Imeshindwa kutuma. Angalia mtandao na ujaribu tena."}};
+$("q").oninput=render;
+$("priceBtn").onclick=()=>$("pdlg").showModal();
+$("pclose").onclick=()=>$("pdlg").close();
+$("shareApp").onclick=()=>{const u=location.origin;if(navigator.share)navigator.share({title:"Soko la Biashara",text:"Tangaza biashara yako au nunua bidhaa mtandaoni:",url:u}).catch(()=>{});else window.open("https://wa.me/?text="+encodeURIComponent("Tangaza biashara yako au nunua bidhaa mtandaoni kwenye Soko la Biashara: "+u),"_blank")};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();evt=e;$("inst").hidden=false});
+$("inst").onclick=async()=>{if(!evt)return;evt.prompt();await evt.userChoice;evt=null;$("inst").hidden=true};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+chips();render();
+setTimeout(()=>{if(!loaded){loaded=true;render()}},10000);
+onSnapshot(query(collection(db,"listings"),orderBy("t","desc")),s=>{loaded=true;items=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{loaded=true;render()});
+onAuthStateChanged(auth,u=>{
+ user=u;offs.forEach(f=>f());offs=[];mine=[];subs=[];
+ $("auth").textContent=u?"Toka":"Ingia";
+ if(u){
+  offs.push(onSnapshot(query(collection(db,"submissions"),where("uid","==",u.uid)),s=>{mine=s.docs.map(d=>({id:d.id,...d.data()}));renderMine()},()=>{}));
+  if(isAdmin())offs.push(onSnapshot(collection(db,"submissions"),s=>{subs=s.docs.map(d=>({id:d.id,...d.data()}));renderAdmin()},()=>{}));
+ }
+ renderMine();renderAdmin();render()});
+</script>
+</body>
+</html>
